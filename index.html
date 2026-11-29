@@ -279,6 +279,8 @@ body.is-glance main{display:none}
 .g-tile h3{margin-top:14px;font-size:1.35rem;font-weight:400;line-height:1.2;transition:color .2s}
 .g-tile p{margin-top:4px;color:var(--muted);font-size:.9375rem}
 .g-tile a:hover h3{color:var(--accent)}
+.g-mosaic{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;width:100%;height:100%}
+.g-mosaic img{width:100%;height:100%;object-fit:cover;object-position:72% 40%}
 @media (max-width:900px){.g-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.g-tiles{grid-template-columns:minmax(0,1fr)}}
 .g-play{margin-top:clamp(80px,10vw,128px)}
@@ -729,7 +731,7 @@ body.is-glance main{display:none}
 <div class="glance" id="glancePage" hidden>
   <div class="wrap">
     <h1>At a glance</h1>
-    <p class="lede">Every project in one view: 14 brands, 33 live pages, 14 entry banners and 7 game widgets. Open any project for the full details, or play the games below.</p>
+    <p class="lede" id="glanceLede">Every project in one view. Open any project for the full details, or play the games below.</p>
     <ul class="g-tiles" id="gTiles"></ul>
     <div class="g-play">
       <div class="block-head">
@@ -1285,17 +1287,25 @@ body.is-glance main{display:none}
   }, { rootMargin: "900px 0px" }).observe($("#widgetLib"));
 
   /* ---------------- at a glance page ---------------- */
+  const listNames = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
   const TILES = [
     { k: "b-spicy", t: "Advent Calendar 2026", s: "14 brand banners and a shared 31-door calendar", to: "#advent" },
     { k: "xmas-4crowns", t: "Christmas 2026", s: "One festive landing page, branded for 14 brands", to: "#christmas" },
-    { k: "promo-riviera-hero", t: "Promotional landing pages", s: "Welcome packages for Union Jackpots, Riviera Spin and Aladdin’s Gold", to: "#promotions" },
+    { mosaic: Object.keys(PROMO).map((id) => "promo-" + id + "-hero"), t: "Promotional landing pages", s: "Welcome packages for " + listNames(Object.keys(PROMO).map((id) => BY[id].name)), to: "#promotions" },
     { k: "sr-hero", t: "CashBox Sport Rush", s: "Live odds, a Free Bet calculator and a penalty game", to: "#sport" },
     { k: "video-play", t: "Interactive video experience", s: "Union Jackpots welcome page with a Blings video", to: "#video" },
     { k: "widget-still", t: "Game widgets", s: "Seven playable promotional widgets", to: "#widget" },
   ];
   $("#gTiles").innerHTML = TILES.map((x) => `<li class="g-tile"><a href="${x.to}">
-      <span class="frame"><img src="${IMG[x.k] || ""}" alt="" decoding="async"></span>
+      <span class="frame">${x.mosaic
+        ? `<span class="g-mosaic">${x.mosaic.map((k) => `<img src="${IMG[k] || ""}" alt="" decoding="async">`).join("")}</span>`
+        : `<img src="${IMG[x.k] || ""}" alt="" decoding="async">`}</span>
       <h3>${esc(x.t)}</h3><p>${esc(x.s)}</p></a></li>`).join("");
+  {
+    const livePages = BRANDS.length * 2 + Object.keys(PROMO).length + 2; /* Advent + Christmas per brand, promos, Sport Rush, video */
+    const widgets = Object.keys(GAMES).filter((id) => id !== "kick").length;
+    $("#glanceLede").textContent = `Every project in one view: ${BRANDS.length} brands, ${livePages} live pages, ${BRANDS.length} entry banners and ${widgets} game widgets. Open any project for the full details, or play the games below.`;
+  }
   const glancePlayer = makePlayer($("#glancePlayer"), ["daily", "xmas", "claw", "rocket", "ufo", "darts", "cards", "kick"], false);
   const glanceLink = $("#navLinks a.glance-link");
   function route() {
